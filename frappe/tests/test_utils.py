@@ -728,7 +728,10 @@ class TestValidationUtils(IntegrationTestCase):
 		self.assertFalse(is_safe_image_data_url("data:image/png;base64,not base64!"))
 		self.assertFalse(is_safe_image_data_url(data_url("image/png", png).replace(";base64", "")))
 		self.assertFalse(is_safe_image_data_url(data_url("image/png", png) + "\n<script>"))
-		self.assertFalse(is_safe_image_data_url(data_url("image/png", png), max_size=len(png) - 1))
+		png_data_url = data_url("image/png", png)
+		self.assertTrue(is_safe_image_data_url(png_data_url, max_length=len(png_data_url)))
+		self.assertFalse(is_safe_image_data_url(png_data_url, max_length=len(png_data_url) - 1))
+		self.assertFalse(is_safe_image_data_url(data_url("image/png", png + bytes(65535))))
 
 	def test_attach_image_accepts_safe_image_data_url(self):
 		buffer = io.BytesIO()

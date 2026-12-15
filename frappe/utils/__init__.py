@@ -361,9 +361,9 @@ _IMAGE_SIGNATURES = {
 }
 
 
-def is_safe_image_data_url(txt: str, max_size: int = 1024 * 1024) -> bool:
-	"""Return True if `txt` is a base64 PNG, JPEG, GIF or WebP data URL of at most `max_size` bytes."""
-	if not isinstance(txt, str) or len(txt) > max_size * 4 // 3 + 64:
+def is_safe_image_data_url(txt: str, max_length: int = 65535) -> bool:
+	"""Return True if `txt` is a base64 PNG, JPEG, GIF or WebP data URL of at most `max_length` characters."""
+	if not isinstance(txt, str) or len(txt) > max_length:
 		return False
 
 	match = _IMAGE_DATA_URL_PATTERN.fullmatch(txt)
@@ -376,7 +376,7 @@ def is_safe_image_data_url(txt: str, max_size: int = 1024 * 1024) -> bool:
 	except ValueError:
 		return False
 
-	return len(data) <= max_size and _IMAGE_SIGNATURES[mime_type](data)
+	return _IMAGE_SIGNATURES[mime_type](data)
 
 
 def validate_iban(iban: str, throw: bool = False) -> bool:
